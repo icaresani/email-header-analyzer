@@ -1,0 +1,23 @@
+Return-Path: <noreply@servicio.example>
+Received: from mx.correo.example (mx.correo.example [192.0.2.25])
+        by inbox.correo.example with LMTP; Mon, 14 Dec 2026 18:02:10 -0300
+Received: from mail.servicio.example (mail.servicio.example [192.0.2.10])
+        by mx.correo.example with ESMTPS id 7B11E02; Mon, 14 Dec 2026 18:02:08 -0300
+Authentication-Results: mx.correo.example;
+        spf=pass (domain of noreply@servicio.example designates 192.0.2.10 as permitted sender) smtp.mailfrom=noreply@servicio.example;
+        dkim=pass header.d=servicio.example;
+        dmarc=pass (p=reject) header.from=servicio.example
+From: "Servicio Ejemplo" <noreply@servicio.example>
+To: nacho@correo.example
+Subject: Tu factura de diciembre ya esta disponible
+Date: Mon, 14 Dec 2026 18:02:01 -0300
+Message-ID: <a81f3c2e.4411@servicio.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hola Juan,
+
+Tu factura de diciembre ya esta disponible en tu cuenta.
+
+Saludos,
+El equipo de Servicio Ejemplo

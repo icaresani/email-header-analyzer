@@ -1,0 +1,27 @@
+Return-Path: <bounce-7731@mailer-promo.test>
+Received: from mx.correo.example (mx.correo.example [192.0.2.25])
+        by inbox.correo.example with LMTP; Tue, 15 Dec 2026 09:14:33 -0300
+Received: from smtp.mailer-promo.test (unknown [198.51.100.77])
+        by mx.correo.example with ESMTP id 4F2A9C1; Tue, 15 Dec 2026 09:14:31 -0300
+Authentication-Results: mx.correo.example;
+        spf=fail (domain of bounce-7731@mailer-promo.test does not designate 198.51.100.77 as permitted sender) smtp.mailfrom=bounce-7731@mailer-promo.test;
+        dkim=none;
+        dmarc=fail (p=reject) header.from=banco.example
+From: "Banco Ejemplo - Seguridad" <seguridad@banco.example>
+Reply-To: atencion.banco@correo-gratis.test
+To: nacho@correo.example
+Subject: URGENTE: su cuenta fue suspendida
+Date: Tue, 15 Dec 2026 09:14:20 -0300
+Message-ID: <20261215121420.88213@mailer-promo.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Estimado cliente:
+
+Detectamos actividad inusual en su cuenta. Para evitar el bloqueo definitivo,
+verifique sus datos en las proximas 24 horas ingresando en el siguiente enlace:
+
+http://banco-ejemplo-verificacion.test/login
+
+Atentamente,
+Departamento de Seguridad
