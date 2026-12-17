@@ -38,6 +38,44 @@ def get_auth_results(message):
     return results
 
 
+def same_organization(domain, from_domain):
+    return domain == from_domain or domain.endswith("." + from_domain)
+
+
+def find_signals(message):
+    signals = []
+    
+    auth = get_auth_results(message)
+    for mechanism in ["spf", "dkim", "dmarc"]:
+        result = auth.get(mechanism)
+        if result == "fail":
+            signals.append(("high", f"{mechanism.upper()} failed"))
+        elif result == "softfail":
+            signals.append(("medium", f"{mechanism.upper()}softfail"))
+        elif result in (None, "none", "neutral"):
+            signals.append(("low", f"{mechanism.upper()} not present ({result})"))
+
+    from_domain = get_domain(message["From"])
+    for header in ["Reply-To", "Return-Path", "Message-ID"]:
+        domain = get_domain(message[header])
+        if domain and from_domain and not same_organization(domain, from_domain):
+            signals.append(
+                ("medium",f"{header} domain ({domain}) differs from From ({from_domain})")
+            )
+    return signals
+
+
+def get_verdict(signals):
+    levels = [level for level, _ in signals]
+    if "high" in levels:
+        return "HIGH RISK"
+    if "medium" in levels:
+        return "SUSPICIOUS"
+    if "low" in levels:
+        return "LOW RISK"
+    return "NO SIGNALS FOUND"
+
+
 message = load_email("samples/phishing.eml")
 
 for header in HEADERS_TO_SHOW:
@@ -51,3 +89,10 @@ print("\nAuthentication results:")
 auth = get_auth_results(message)
 for mechanism in ["spf", "dkim", "dmarc"]:
     print(f"  {mechanism.upper()}: {auth.get(mechanism, 'not found')}")
+
+print("\nSignals:")
+signals = find_signals(message)
+for level, description in signals:
+    print(f"  [{level.upper()}] {description}")
+
+print(f"\nVerdict: {get_verdict(signals)}")
