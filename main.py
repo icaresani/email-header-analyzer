@@ -2,6 +2,7 @@ import re
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
+from urllib.parse import urlparse
 
 HEADERS_TO_SHOW = [
     "From",
@@ -14,6 +15,8 @@ HEADERS_TO_SHOW = [
 ]
 DOMAIN_HEADERS = ["From", "Reply-To", "Return-Path", "Message-ID"]
 AUTH_PATTERN = re.compile(r"\b(spf|dkim|dmarc)=(\w+)", re.IGNORECASE)
+RECEIVED_PATTERN = re.compile(r"from\s+(\S+)\s+\((.*?)\[([0-9a-fA-F:.]+)\]\)")
+URL_PATTERN = re.compile(r"https?://[^\s\"'<>]+")
 
 
 def load_email(path):
@@ -36,6 +39,23 @@ def get_auth_results(message):
     for mechanism, result in AUTH_PATTERN.findall(str(header)):
         results.setdefault(mechanism.lower(), result.lower())
     return results
+
+
+def get_route(message):
+    route = []
+    for header in reversed(message.get_all("Received", [])):
+        match = RECEIVED_PATTERN.search(str(header))
+        if match:
+            host, reverse_dns, ip = match.groups()
+            route.append((host, reverse_dns.strip(), ip))
+    return route
+
+
+def get_urls(message):
+    body = message.get_body(preferencelist=("plain", "html"))
+    if body is None:
+        return []
+    return URL_PATTERN.findall(body.get_content())
 
 
 def same_organization(domain, from_domain):
@@ -89,6 +109,14 @@ print("\nAuthentication results:")
 auth = get_auth_results(message)
 for mechanism in ["spf", "dkim", "dmarc"]:
     print(f"  {mechanism.upper()}: {auth.get(mechanism, 'not found')}")
+
+print("\nRoute (first hop = origin):")
+for number, (host, reverse_dns, ip) in enumerate(get_route(message), start=1):
+    print(f"  {number}. {host} [{ip}] reverse DNS: {reverse_dns}")
+
+print("\nURLs in body:")
+for url in get_urls(message):
+    print(f"  {url} -> {urlparse(url).hostname}")
 
 print("\nSignals:")
 signals = find_signals(message)
