@@ -1,3 +1,4 @@
+import argparse
 import re
 from email import policy
 from email.parser import BytesParser
@@ -115,7 +116,16 @@ def get_verdict(signals):
     return "NO SIGNALS FOUND"
 
 
-message = load_email("samples/phishing.eml")
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Analyze email headers and detect phishing signals."
+    )
+    parser.add_argument("emlfile", help="path to the .eml file to analyze")
+    return parser.parse_args()
+
+
+args = parse_args()
+message = load_email(args.emlfile)
 
 for header in HEADERS_TO_SHOW:
     print(f"{header}: {message[header]}")
