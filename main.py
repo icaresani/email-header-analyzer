@@ -64,14 +64,14 @@ def same_organization(domain, from_domain):
 
 def find_signals(message):
     signals = []
-    
+
     auth = get_auth_results(message)
     for mechanism in ["spf", "dkim", "dmarc"]:
         result = auth.get(mechanism)
         if result == "fail":
             signals.append(("high", f"{mechanism.upper()} failed"))
         elif result == "softfail":
-            signals.append(("medium", f"{mechanism.upper()}softfail"))
+            signals.append(("medium", f"{mechanism.upper()} softfail"))
         elif result in (None, "none", "neutral"):
             signals.append(("low", f"{mechanism.upper()} not present ({result})"))
 
@@ -80,7 +80,26 @@ def find_signals(message):
         domain = get_domain(message[header])
         if domain and from_domain and not same_organization(domain, from_domain):
             signals.append(
-                ("medium",f"{header} domain ({domain}) differs from From ({from_domain})")
+                (
+                    "medium",
+                    f"{header} domain ({domain}) differs from From ({from_domain})",
+                )
+            )
+    route = get_route(message)
+    if route:
+        host, reverse_dns, ip = route[0]
+        if reverse_dns == "unknown":
+            signals.append(("low", f"Origin server {host} [{ip}] has no reverse DNS"))
+
+    for url in get_urls(message):
+        url_domain = urlparse(url).hostname
+        if (
+            url_domain
+            and from_domain
+            and not same_organization(url_domain, from_domain)
+        ):
+            signals.append(
+                ("medium", f"Link points to {url_domain}, not to {from_domain}")
             )
     return signals
 
