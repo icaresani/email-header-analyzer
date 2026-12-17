@@ -92,16 +92,16 @@ def find_signals(message):
         if reverse_dns == "unknown":
             signals.append(("low", f"Origin server {host} [{ip}] has no reverse DNS"))
 
+    link_level = "low" if auth.get("dmarc") == "pass" else "medium"
+    link_domains = set()
     for url in get_urls(message):
         url_domain = urlparse(url).hostname
-        if (
-            url_domain
-            and from_domain
-            and not same_organization(url_domain, from_domain)
-        ):
-            signals.append(
-                ("medium", f"Link points to {url_domain}, not to {from_domain}")
-            )
+        if url_domain and from_domain and not same_organization(url_domain, from_domain):
+            link_domains.add(url_domain)
+
+    for url_domain in sorted(link_domains):
+        signals.append((link_level, f"Link points to {url_domain}, not to {from_domain}"))
+        
     return signals
 
 
